@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#06060f">
+<title>NOVA</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- CSS do modo idle -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/idle.css') }}">
+
+<style>
+/* ═══════════════════════════════════════════════════════════
+   NOVA — main.css inline
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  --accent: #4facfe;
+  --accent-2: #00f2fe;
+  --accent-glow: #4facfe40;
+  --accent-rgb: 79,172,254;
+  --wp-1: #5b2bdc;
+  --wp-2: #1e64dc;
+  --wp-3: #00c8b4;
+  --wp-4: #c83282;
+  --wp-base: #06060f;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+[data-theme="dark"] {
+  --bg: var(--wp-base);
+  --fg: #e5e7eb;
+  --fg-muted: rgba(229,231,235,0.6);
+  --fg-dim: rgba(229,231,235,0.4);
+  --card: rgba(255,255,255,0.04);
+  --card-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
+  --glass: rgba(20,20,30,0.5);
+}
+[data-theme="light"], body.theme-light {
+  --bg: #f4f4f7;
+  --fg: #1a1a1f;
+  --fg-muted: rgba(26,26,31,0.6);
+  --fg-dim: rgba(26,26,31,0.4);
+  --card: rgba(255,255,255,0.7);
+  --card-hover: rgba(255,255,255,0.9);
+  --border: rgba(0,0,0,0.06);
+  --border-strong: rgba(0,0,0,0.1);
+  --glass: rgba(255,255,255,0.7);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow-x: hidden; }
+body {
+  font-family: var(--font-body);
+  color: var(--fg);
+  background: var(--bg);
+  min-height: 100vh;
+  position: relative;
+  overflow-y: auto;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.4s, color 0.4s;
+}
+
+/* Wallpaper */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(ellipse at 18% 12%, var(--wp-1) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 88%, var(--wp-2) 0%, transparent 55%),
+    radial-gradient(ellipse at 88% 8%, var(--wp-3) 0%, transparent 50%),
+    radial-gradient(ellipse at 12% 92%, var(--wp-4) 0%, transparent 50%),
+    var(--wp-base);
+  opacity: 0.85;
+  animation: wp-drift 30s ease-in-out infinite alternate;
+  transition: background 1s;
+}
+[data-theme="light"] body::before, body.theme-light::before { opacity: 0.25; }
+@keyframes wp-drift {
+  0% { transform: scale(1) rotate(0deg); }
+  100% { transform: scale(1.08) rotate(2deg); }
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(circle at 50% 0%, transparent 0%, rgba(0,0,0,0.35) 100%);
+  pointer-events: none;
+}
+[data-theme="light"] body::after, body.theme-light::after { display: none; }
+
+/* ─── Topbar ─────────────────────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 60px 20px 14px 20px;
+  backdrop-filter: blur(20px) saturate(160%);
+  background: var(--glass);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: 0.02em; }
+.brand-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 10px var(--accent-glow);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.2); }
+}
+.conn-status { font-size: 11px; color: var(--fg-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.icon-btn {
+  width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; color: var(--fg);
+  cursor: pointer; position: relative;
+  transition: all 0.2s;
+}
+.icon-btn:hover { background: var(--card-hover); border-color: var(--border-strong); }
+.icon-btn svg { width: 20px; height: 20px; }
+
+#notif-badge {
+  position: absolute; top: -4px; right: -4px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: #f87171; color: white;
+  border-radius: 9px; font-size: 10px; font-weight: 700;
+  display: none; align-items: center; justify-content: center;
+}
+
+/* ─── Dynamic Island (iPhone-like) ─────────── */
+.island-wrap {
+  position: fixed;
+  top: 12px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex; justify-content: center;
+  pointer-events: none;
+}
+.island {
+  background: #000;
+  border: 1px solid rgba(255,255,255,0.06);
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 22px;
+  height: 38px;
+  min-width: 130px;
+  border-radius: 100px;
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.5),
+    inset 0 0 0 1px rgba(255,255,255,0.04);
+  transition:
+    width 0.55s cubic-bezier(.34,1.56,.64,1),
+    height 0.55s cubic-bezier(.34,1.56,.64,1),
+    min-width 0.55s cubic-bezier(.34,1.56,.64,1),
+    border-radius 0.4s ease,
+    padding 0.4s ease;
+  overflow: hidden;
+  position: relative;
+}
+.island:hover { transform: scale(1.02); }
+.island:active { transform: scale(0.97); }
+
+.island.is-voice {
+  min-width: 280px;
+  padding: 10px 26px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 40px var(--accent-glow), inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+.island.is-notif {
+  min-width: 340px; height: 64px;
+  border-radius: 32px; padding: 10px 18px;
+}
+.island.is-weather { min-width: 220px; }
+.island.is-timer { min-width: 200px; }
+.island.is-charging { min-width: 200px; }
+
+.island.is-listening::before {
+  content: ''; position: absolute; inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
+  background-size: 200% 100%;
+  z-index: -1; opacity: 0.7;
+  animation: island-flow 2s linear infinite;
+}
+@keyframes island-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.isl-section {
+  display: none;
+  align-items: center; gap: 12px;
+  white-space: nowrap;
+  animation: isl-content-in 0.5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes isl-content-in {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+.island.is-compact .isl-compact { display: flex; }
+.island.is-voice .isl-voice { display: flex; }
+.island.is-notif .isl-notif { display: flex; }
+.island.is-weather .isl-weather { display: flex; }
+.island.is-timer .isl-timer { display: flex; }
+.island.is-charging .isl-charging { display: flex; }
+
+.isl-compact { gap: 14px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+.isl-compact .isl-time { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.isl-compact .isl-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #34d399; box-shadow: 0 0 8px #34d39988;
+  animation: dot-blink 2.4s ease-in-out infinite;
+}
+@keyframes dot-blink {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.isl-compact .isl-mini-weather {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 500; opacity: 0.85;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255,255,255,0.12);
+}
+.isl-compact .isl-mini-weather .mwi { font-size: 14px; }
+
+.isl-voice { font-size: 13px; font-weight: 500; }
+.isl-voice .voice-pulse { display: flex; gap: 3px; align-items: center; height: 22px; }
+.isl-voice .voice-pulse span {
+  display: block; width: 3px;
+  background: var(--accent); border-radius: 2px;
+  box-shadow: 0 0 6px var(--accent-glow);
+  animation: vbar 0.9s ease-in-out infinite;
+}
+.isl-voice .voice-pulse span:nth-child(1){ height: 10px; animation-delay: 0s; }
+.isl-voice .voice-pulse span:nth-child(2){ height: 18px; animation-delay: 0.15s; }
+.isl-voice .voice-pulse span:nth-child(3){ height: 22px; animation-delay: 0.3s; }
+.isl-voice .voice-pulse span:nth-child(4){ height: 14px; animation-delay: 0.45s; }
+.isl-voice .voice-pulse span:nth-child(5){ height: 10px; animation-delay: 0.6s; }
+@keyframes vbar { 0%,100%{transform:scaleY(0.4);} 50%{transform:scaleY(1);} }
+#isl-voice-text { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.isl-notif { width: 100%; }
+.isl-notif-icon {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(37,211,102,0.4);
+  flex-shrink: 0;
+}
+.isl-notif-icon.email {
+  background: linear-gradient(135deg, #ea4335, #c5221f);
+  box-shadow: 0 4px 12px rgba(234,67,53,0.4);
+}
+.isl-notif-body { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }
+.isl-notif-from {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.isl-notif-msg {
+  font-size: 12px; opacity: 0.7; font-weight: 400;
+  max-width: 240px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.isl-weather { font-size: 13px; font-weight: 500; }
+.isl-weather > span:first-child { font-size: 18px; }
+.isl-weather #isl-weather-temp { font-weight: 700; font-variant-numeric: tabular-nums; }
+.isl-weather #isl-weather-desc { opacity: 0.7; font-size: 12px; }
+.isl-timer, .isl-charging { font-size: 13px; font-weight: 600; }
+.isl-timer span:first-child, .isl-charging span:first-child { font-size: 16px; }
+.isl-charging #isl-battery-text { color: #34d399; }
+
+@media (max-width: 640px) {
+  .island-wrap { top: 8px; }
+  .island { min-width: 110px; height: 34px; padding: 8px 18px; gap: 10px; }
+  .island.is-notif { min-width: 92vw; height: 60px; }
+  .island.is-voice { min-width: 92vw; }
+  .isl-compact { font-size: 12px; gap: 10px; }
+  .isl-compact .isl-mini-weather { padding-left: 8px; font-size: 11px; }
+  .isl-notif-msg { max-width: 50vw; }
+}
+
+/* ─── Layout principal ───────────────────── */
+.main {
+  max-width: 1400px; margin: 0 auto;
+  padding: 24px 20px 120px;
+  display: grid; gap: 20px;
+}
+.hero { display: grid; gap: 8px; text-align: center; padding: 30px 0 10px; }
+.greeting { font-size: clamp(28px, 4vw, 42px); font-weight: 700; letter-spacing: -0.02em; }
+.clock-time {
+  font-size: clamp(56px, 9vw, 96px); font-weight: 800;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.04em; line-height: 1;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.clock-date { font-size: 14px; color: var(--fg-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  backdrop-filter: blur(20px);
+  transition: all 0.3s;
+}
+.card:hover { background: var(--card-hover); border-color: var(--border-strong); }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.card-title {
+  font-size: 13px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--fg-muted);
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .badge {
+  background: var(--accent); color: white;
+  min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 10px; font-size: 11px; font-weight: 700;
+  display: none; align-items: center; justify-content: center;
+  letter-spacing: 0;
+}
+
+/* Weather */
+.weather-main { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+#weather-icon { font-size: 56px; }
+.weather-info { flex: 1; }
+#weather-temp { font-size: 42px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+#weather-city { font-size: 13px; color: var(--fg-muted); margin-top: 4px; }
+#weather-desc { font-size: 13px; margin-top: 4px; opacity: 0.85; }
+.weather-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 10px; margin-bottom: 14px;
+  padding-top: 14px; border-top: 1px solid var(--border);
+}
+.weather-stat { text-align: center; }
+.weather-stat .lbl { font-size: 10px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.08em; }
+.weather-stat .val { font-size: 14px; font-weight: 600; margin-top: 2px; }
+#weather-forecast { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.forecast-item {
+  text-align: center; padding: 8px 4px;
+  background: rgba(255,255,255,0.03); border-radius: 10px;
+}
+[data-theme="light"] .forecast-item { background: rgba(0,0,0,0.04); }
+.forecast-time { font-size: 10px; opacity: 0.6; }
+.forecast-icon { font-size: 18px; margin: 4px 0; }
+.forecast-temp { font-size: 12px; font-weight: 600; }
+
+/* Lists */
+.list-scroll {
+  max-height: 320px; overflow-y: auto;
+  display: grid; gap: 8px; padding-right: 4px;
+}
+.list-scroll::-webkit-scrollbar { width: 6px; }
+.list-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+.email-item {
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 12px; cursor: pointer;
+  transition: all 0.2s;
+}
+[data-theme="light"] .email-item { background: rgba(0,0,0,0.02); }
+.email-item:hover { background: var(--card-hover); transform: translateX(2px); }
+.email-header-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.email-from { font-weight: 600; font-size: 13px; }
+.email-date { font-size: 11px; color: var(--fg-muted); white-space: nowrap; }
+.email-subject { font-size: 13px; margin-bottom: 2px; }
+.email-snippet { font-size: 12px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.placeholder-text { text-align: center; color: var(--fg-muted); font-size: 13px; padding: 30px 10px; }
+
+.event-item {
+  display: flex; gap: 12px; padding: 12px 14px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 12px; transition: all 0.2s;
+}
+[data-theme="light"] .event-item { background: rgba(0,0,0,0.02); }
+.event-item:hover { background: var(--card-hover); }
+.event-dot { width: 4px; flex-shrink: 0; background: var(--accent); border-radius: 2px; }
+.event-dot.dot-1 { background: #4facfe; }
+.event-dot.dot-2 { background: #34d399; }
+.event-dot.dot-3 { background: #a78bfa; }
+.event-dot.dot-4 { background: #fb923c; }
+.event-dot.dot-5 { background: #f87171; }
+.event-dot.dot-6 { background: #f472b6; }
+.event-dot.dot-7 { background: #facc15; }
+.event-info { flex: 1; min-width: 0; }
+.event-title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+.event-time { font-size: 12px; color: var(--accent); }
+.event-loc { font-size: 11px; color: var(--fg-muted); margin-top: 2px; }
+
+.wa-item {
+  display: flex; gap: 12px; padding: 10px 12px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 12px; align-items: center;
+}
+[data-theme="light"] .wa-item { background: rgba(0,0,0,0.02); }
+.wa-avatar {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.wa-info { flex: 1; min-width: 0; }
+.wa-from { font-weight: 600; font-size: 13px; }
+.wa-msg { font-size: 12px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-time { font-size: 11px; color: var(--fg-muted); white-space: nowrap; }
+
+.webhook-info {
+  margin-top: 12px; padding: 10px 12px;
+  background: rgba(var(--accent-rgb),0.08);
+  border: 1px dashed rgba(var(--accent-rgb),0.3);
+  border-radius: 10px;
+  font-size: 11px; color: var(--fg-muted); word-break: break-all;
+}
+.webhook-info code { font-family: var(--font-mono); color: var(--accent); font-weight: 600; }
+
+/* Voice FAB */
+.voice-fab {
+  position: fixed; bottom: 24px; right: 24px;
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white; border: none; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 100;
+  box-shadow: 0 10px 30px var(--accent-glow);
+  transition: all 0.3s;
+}
+.voice-fab:hover { transform: scale(1.08); }
+.voice-fab.listening { animation: fab-pulse 1.4s ease-in-out infinite; }
+.voice-fab.wake-mode::before {
+  content: ''; position: absolute; inset: -6px;
+  border: 2px dashed var(--accent); border-radius: 50%;
+  animation: wake-spin 8s linear infinite;
+}
+@keyframes wake-spin { to { transform: rotate(360deg); } }
+@keyframes fab-pulse {
+  0%,100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  50% { box-shadow: 0 0 0 14px transparent; }
+}
+.voice-fab svg { width: 28px; height: 28px; }
+
+.voice-bubble {
+  position: fixed; bottom: 100px; right: 24px;
+  max-width: 360px; padding: 14px 18px;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  font-size: 14px; z-index: 99;
+  opacity: 0; transform: translateY(20px) scale(0.95);
+  transition: all 0.3s; pointer-events: none;
+}
+.voice-bubble.visible { opacity: 1; transform: translateY(0) scale(1); }
+.voice-bubble[data-type="listening"] { border-color: var(--accent); }
+.voice-bubble[data-type="user"] { border-color: rgba(167,139,250,0.5); }
+.voice-bubble[data-type="assistant"] { border-color: rgba(52,211,153,0.4); }
+
+/* ─── Notif pop-ups (BOTTOM-RIGHT) ─────── */
+.notif-popup-stack {
+  position: fixed;
+  bottom: 100px; right: 24px;
+  z-index: 200;
+  display: flex; flex-direction: column-reverse;
+  gap: 10px; max-width: 380px;
+  pointer-events: none;
+}
+.notif-popup {
+  position: relative;
+  display: flex; gap: 12px; align-items: center;
+  padding: 14px 16px;
+  background: rgba(20,20,28,0.85);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2);
+  pointer-events: auto; cursor: pointer; overflow: hidden;
+  animation: popup-slide-in 0.5s cubic-bezier(.34,1.56,.64,1) both;
+  transition: transform 0.25s, opacity 0.4s;
+  min-width: 280px;
+}
+[data-theme="light"] .notif-popup, body.theme-light .notif-popup {
+  background: rgba(255,255,255,0.92);
+  border-color: rgba(0,0,0,0.06); color: #1a1a1f;
+}
+.notif-popup:hover { transform: translateX(-4px) scale(1.02); border-color: rgba(255,255,255,0.16); }
+.notif-popup.leaving { opacity: 0; transform: translateX(120%); }
+@keyframes popup-slide-in {
+  0% { opacity: 0; transform: translateX(120%) scale(0.95); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+.notif-popup-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-weight: 700; font-size: 16px;
+  color: white; position: relative;
+}
+.notif-popup-avatar.whatsapp {
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  box-shadow: 0 4px 12px rgba(37,211,102,0.4);
+}
+.notif-popup-avatar.email {
+  background: linear-gradient(135deg, #ea4335, #c5221f);
+  box-shadow: 0 4px 12px rgba(234,67,53,0.4);
+}
+.notif-popup-avatar::after {
+  content: ''; position: absolute;
+  bottom: -2px; right: -2px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--bg); border: 2px solid var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+}
+.notif-popup-avatar.whatsapp::after { content: '💬'; }
+.notif-popup-avatar.email::after { content: '📧'; }
+.notif-popup-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.notif-popup-from {
+  font-size: 14px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--fg);
+}
+.notif-popup-msg {
+  font-size: 13px; color: var(--fg-muted);
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+  line-height: 1.35;
+}
+.notif-popup-time {
+  font-size: 10px; color: var(--fg-dim);
+  letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px;
+}
+.notif-popup-close {
+  position: absolute; top: 6px; right: 8px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(255,255,255,0.08); color: var(--fg-muted);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; line-height: 1;
+  opacity: 0; transition: opacity 0.2s;
+}
+.notif-popup:hover .notif-popup-close { opacity: 1; }
+.notif-popup-close:hover { background: rgba(255,255,255,0.16); color: var(--fg); }
+.notif-popup-progress {
+  position: absolute; bottom: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 0 0 16px 16px;
+  width: 100%; transform-origin: left;
+  animation: popup-progress 5s linear forwards;
+}
+@keyframes popup-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 640px) {
+  .notif-popup-stack { bottom: 88px; right: 12px; left: 12px; max-width: none; }
+  .notif-popup { min-width: 0; }
+}
+<style>
+/* ═══════════════════════════════════════════════════════
+   Settings Panel
+   ═══════════════════════════════════════════════════════ */
+
+.settings-overlay {
+  position: fixed; inset: 0; z-index: 998;
+  background: rgba(0,0,0,0.5); backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.settings-overlay.visible { opacity: 1; pointer-events: auto; }
+
+.settings-panel {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: min(420px, 100vw);
+  background: var(--bg);
+  border-left: 1px solid var(--border);
+  z-index: 999;
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.settings-panel.open { transform: translateX(0); }
+.settings-header {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 22px;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.settings-header h2 { font-size: 18px; }
+.settings-body { padding: 22px; display: grid; gap: 22px; }
+.s-section { display: grid; gap: 12px; }
+.s-section h3 {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.s-field { display: grid; gap: 6px; }
+.s-field label { font-size: 13px; }
+.s-field input[type="text"],
+.s-field input[type="time"],
+.s-field input[type="number"],
+.s-field input[type="color"] {
+  width: 100%; padding: 10px 12px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--fg);
+  font-family: var(--font-body); font-size: 14px;
+}
+.s-field input[type="color"] { height: 44px; padding: 4px; cursor: pointer; }
+.s-field input[type="range"] { width: 100%; }
+.s-toggle { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.s-toggle input[type="checkbox"] {
+  appearance: none;
+  width: 44px; height: 26px;
+  background: var(--border-strong);
+  border-radius: 13px; position: relative; cursor: pointer;
+  transition: background 0.2s;
+}
+.s-toggle input[type="checkbox"]::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: white; transition: left 0.2s;
+}
+.s-toggle input[type="checkbox"]:checked { background: var(--accent); }
+.s-toggle input[type="checkbox"]:checked::after { left: 21px; }
+
+.color-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.color-swatch {
+  aspect-ratio: 1; border-radius: 10px; cursor: pointer;
+  border: 2px solid transparent; transition: all 0.2s;
+}
+.color-swatch:hover { transform: scale(1.1); }
+.color-swatch.active { border-color: white; box-shadow: 0 0 0 2px var(--accent); }
+
+.wp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.wp-preset {
+  aspect-ratio: 1; border-radius: 10px; cursor: pointer;
+  border: 2px solid transparent; transition: all 0.2s; position: relative;
+}
+.wp-preset:hover { transform: scale(1.05); }
+.wp-preset.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+.wp-preset.custom {
+  background: var(--card);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; color: var(--fg-muted);
+}
+.wp-customizer {
+  display: none;
+  grid-template-columns: repeat(5, 1fr); gap: 6px;
+  margin-top: 10px;
+}
+.wp-customizer.show { display: grid; }
+.wp-customizer input[type="color"] {
+  width: 100%; aspect-ratio: 1; padding: 0;
+  border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+}
+
+.btn-primary {
+  width: 100%; padding: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white; border: none; border-radius: 12px;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: transform 0.2s;
+}
+.btn-primary:hover { transform: translateY(-1px); }
+
+.btn-integration {
+  padding: 8px 14px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--fg);
+  font-family: var(--font-body); font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-integration:hover { background: var(--card-hover); }
+.btn-integration.connected {
+  background: rgba(52,211,153,0.15);
+  border-color: rgba(52,211,153,0.3);
+  color: #34d399;
+}
+
+.notif-panel {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: min(380px, 100vw);
+  background: var(--bg); border-left: 1px solid var(--border);
+  z-index: 997;
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto;
+}
+.notif-panel.open { transform: translateX(0); }
+.notif-panel-header {
+  position: sticky; top: 0;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 22px;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.notif-panel-body { padding: 16px 22px; display: grid; gap: 8px; }
+
+/* Audio unlock */
+.audio-unlock {
+  position: fixed; inset: 0; z-index: 9000;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
+  cursor: pointer; animation: fade-in 0.3s;
+}
+.audio-unlock.hidden { display: none; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.audio-unlock-card {
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 32px 40px; text-align: center; max-width: 400px;
+}
+.audio-unlock-card h2 {
+  font-size: 22px; margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.audio-unlock-card p { font-size: 14px; color: var(--fg-muted); margin-bottom: 20px; }
+.audio-unlock-card button {
+  padding: 12px 28px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: none; border-radius: 12px;
+  color: white; font-weight: 600; font-size: 15px; cursor: pointer;
+}
+
+/* ═══════════════════════════════════════════════════════
+   Integrações — cards repaginados
+   ═══════════════════════════════════════════════════════ */
+.integ-card {
+  display: flex; flex-direction: column;
+  gap: 12px; padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: all 0.25s;
+}
+.integ-card:hover { border-color: var(--border-strong); }
+.integ-card-head { display: flex; align-items: center; gap: 12px; }
+.integ-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+  background-size: cover; background-position: center;
+  border: 2px solid var(--border);
+  font-weight: 700;
+}
+.integ-avatar.google { background: linear-gradient(135deg, #4285f4, #34a853, #fbbc05, #ea4335); color: white; }
+.integ-avatar.whatsapp { background: linear-gradient(135deg, #25d366, #128c7e); color: white; }
+.integ-avatar.has-pic { background-color: transparent !important; background-image: var(--pic); }
+.integ-card-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.integ-card-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.integ-card-sub {
+  font-size: 12px; color: var(--fg-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.status-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px;
+  background: rgba(248,113,113,0.15);
+  color: #f87171;
+  border-radius: 10px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.status-pill::before {
+  content: ''; width: 6px; height: 6px;
+  border-radius: 50%; background: currentColor;
+  animation: pulse 2s infinite;
+}
+.status-pill.connected { background: rgba(52,211,153,0.15); color: #34d399; }
+.status-pill.connecting { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+.integ-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.integ-card-actions button {
+  flex: 1; min-width: 100px;
+  padding: 9px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.integ-card-actions button:hover { background: var(--card-hover); border-color: var(--border-strong); }
+.integ-card-actions button.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: none; color: white;
+}
+.integ-card-actions button.primary:hover { transform: translateY(-1px); }
+.integ-card-actions button.danger {
+  background: rgba(248,113,113,0.1);
+  border-color: rgba(248,113,113,0.25);
+  color: #f87171;
+}
+.integ-card-actions button.danger:hover { background: rgba(248,113,113,0.2); }
+.integ-card-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.integ-filters {
+  display: grid; gap: 10px;
+  padding-top: 4px; border-top: 1px solid var(--border);
+}
+.integ-filters .s-toggle { font-size: 12px; }
+.integ-filters .s-toggle input[type="checkbox"] { width: 36px; height: 20px; }
+.integ-filters .s-toggle input[type="checkbox"]::after { width: 14px; height: 14px; }
+.integ-filters .s-toggle input[type="checkbox"]:checked::after { left: 19px; }
+.integ-filters textarea {
+  width: 100%; padding: 8px 10px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--fg);
+  font-family: var(--font-body); font-size: 12px;
+  resize: vertical; min-height: 60px;
+}
+
+/* Webhook warning */
+.webhook-warning {
+  margin-top: 4px; padding: 10px 12px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 10px;
+  font-size: 11px; color: #fbbf24;
+  display: flex; align-items: flex-start; gap: 8px; line-height: 1.4;
+}
+.webhook-warning::before { content: '⚠️'; font-size: 14px; flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════════════════
+   Modal QR Code (estilo iOS)
+   ═══════════════════════════════════════════════════════ */
+.qr-modal-overlay {
+  position: fixed; inset: 0; z-index: 9500;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(20px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.qr-modal-overlay.visible { opacity: 1; pointer-events: auto; }
+.qr-modal {
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  padding: 28px;
+  max-width: 420px; width: 100%;
+  text-align: center; position: relative;
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.4s cubic-bezier(.34, 1.56, .64, 1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.qr-modal-overlay.visible .qr-modal { transform: scale(1) translateY(0); }
+.qr-modal-close {
+  position: absolute; top: 14px; right: 14px;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--fg-muted); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; line-height: 1; transition: all 0.2s;
+}
+.qr-modal-close:hover { background: var(--card-hover); color: var(--fg); }
+.qr-modal-icon {
+  width: 64px; height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4);
+}
+.qr-modal h2 { font-size: 22px; margin-bottom: 6px; font-weight: 700; }
+.qr-modal p.qr-modal-sub {
+  font-size: 13px; color: var(--fg-muted);
+  margin-bottom: 22px; line-height: 1.4;
+}
+.qr-box {
+  width: 280px; height: 280px;
+  margin: 0 auto 20px;
+  background: white;
+  border-radius: 18px;
+  padding: 14px;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+.qr-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.qr-box.loading::before {
+  content: '';
+  position: absolute; inset: 14px;
+  border-radius: 12px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.04) 25%,
+    rgba(0, 0, 0, 0.08) 50%,
+    rgba(0, 0, 0, 0.04) 75%,
+    transparent 100%);
+  background-size: 200% 100%;
+  animation: qr-shimmer 1.5s infinite;
+}
+@keyframes qr-shimmer {
+  0% { background-position: -100% 0; }
+  100% { background-position: 200% 0; }
+}
+.qr-box.loading::after {
+  content: '⏳'; position: absolute;
+  font-size: 48px; opacity: 0.3;
+  animation: pulse 2s infinite;
+}
+.qr-box.connected { background: linear-gradient(135deg, #25d366, #128c7e); }
+.qr-box.connected::after {
+  content: '✓'; position: absolute;
+  font-size: 120px; color: white; font-weight: 700;
+  animation: connected-bounce 0.6s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes connected-bounce {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.qr-box.error {
+  background: rgba(248, 113, 113, 0.1);
+  border: 2px dashed rgba(248, 113, 113, 0.4);
+}
+.qr-box.error::after { content: '⚠️'; position: absolute; font-size: 56px; }
+
+.qr-status {
+  font-size: 14px; color: var(--fg-muted);
+  margin-bottom: 16px; min-height: 22px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.qr-status.success { color: #34d399; font-weight: 600; }
+.qr-status.error { color: #f87171; }
+.qr-status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.5s infinite;
+}
+.qr-status.success .qr-status-dot { background: #34d399; animation: none; }
+.qr-status.error .qr-status-dot { background: #f87171; animation: none; }
+.qr-instructions {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px; text-align: left;
+  font-size: 12px; color: var(--fg-muted);
+  line-height: 1.6; margin-bottom: 16px;
+}
+.qr-instructions ol { padding-left: 18px; margin: 0; }
+.qr-instructions li { margin-bottom: 4px; }
+.qr-instructions li:last-child { margin-bottom: 0; }
+.qr-instructions strong { color: var(--fg); }
+.qr-actions { display: flex; gap: 8px; }
+.qr-actions button {
+  flex: 1; padding: 11px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.qr-actions button.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: none; color: white;
+}
+.qr-actions button.primary:hover { transform: translateY(-1px); }
+.qr-actions button.secondary {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+.qr-actions button.secondary:hover { background: var(--card-hover); }
+
+@media (max-width: 640px) {
+  .qr-modal { padding: 22px; }
+  .qr-box { width: 240px; height: 240px; }
+  .topbar { padding: 56px 14px 12px 14px; }
+  .main { padding: 16px 14px 100px; }
+  .grid { grid-template-columns: 1fr; }
+  .voice-fab { width: 56px; height: 56px; bottom: 16px; right: 16px; }
+  .voice-bubble { right: 16px; left: 16px; max-width: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Audio unlock overlay -->
+<div class="audio-unlock" id="audio-unlock">
+  <div class="audio-unlock-card">
+    <h2>NOVA</h2>
+    <p>Clique pra ativar o assistente. Só uma vez — depois ela responde sozinha.</p>
+    <button id="btn-audio-unlock">🎤 Ativar NOVA</button>
+  </div>
+</div>
+
+<!-- Dynamic Island -->
+<div class="island-wrap">
+  <div class="island is-compact" id="island">
+    <div class="isl-section isl-compact">
+      <span class="isl-dot"></span>
+      <span class="isl-time" id="isl-time">--:--</span>
+      <div class="isl-mini-weather">
+        <span class="mwi" id="isl-mini-weather-icon">⛅</span>
+        <span id="isl-mini-weather-temp">--°</span>
+      </div>
+    </div>
+    <div class="isl-section isl-voice">
+      <div class="voice-pulse"><span></span><span></span><span></span><span></span><span></span></div>
+      <span id="isl-voice-text">Ouvindo…</span>
+    </div>
+    <div class="isl-section isl-notif">
+      <div class="isl-notif-icon" id="isl-notif-icon">💬</div>
+      <div class="isl-notif-body">
+        <div class="isl-notif-from" id="isl-notif-from">—</div>
+        <div class="isl-notif-msg" id="isl-notif-msg">—</div>
+      </div>
+    </div>
+    <div class="isl-section isl-weather">
+      <span id="isl-weather-icon">⛅</span>
+      <span id="isl-weather-temp">--°</span>
+      <span id="isl-weather-desc">—</span>
+    </div>
+    <div class="isl-section isl-timer">
+      <span>⏱️</span>
+      <span id="isl-timer-text">00:00</span>
+    </div>
+    <div class="isl-section isl-charging">
+      <span>⚡</span>
+      <span id="isl-battery-text">--%</span>
+    </div>
+  </div>
+</div>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      NOVA
+    </div>
+    <span class="conn-status" id="conn-status">conectando…</span>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn" id="btn-notifications" title="Notificações">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+      </svg>
+      <span id="notif-badge">0</span>
+    </button>
+    <button class="icon-btn" id="btn-theme" title="Tema (T)">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+        <circle cx="12" cy="12" r="5"/>
+        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="btn-settings" title="Configurações (S)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- Main -->
+<main class="main">
+  <section class="hero">
+    <div class="greeting" id="clock-greeting">Olá</div>
+    <div class="clock-time" id="clock-time">--:--:--</div>
+    <div class="clock-date" id="clock-date">—</div>
+  </section>
+
+  <section class="grid">
+
+    <!-- Weather -->
+    <article class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+          </svg>
+          Clima
+        </div>
+      </div>
+      <div class="weather-main">
+        <div id="weather-icon">⛅</div>
+        <div class="weather-info">
+          <div id="weather-temp">--°</div>
+          <div id="weather-city">—</div>
+          <div id="weather-desc">—</div>
+        </div>
+      </div>
+      <div class="weather-stats">
+        <div class="weather-stat"><div class="lbl">Umidade</div><div class="val" id="weather-humidity">--%</div></div>
+        <div class="weather-stat"><div class="lbl">Vento</div><div class="val" id="weather-wind">-- km/h</div></div>
+        <div class="weather-stat"><div class="lbl">Sensação</div><div class="val" id="weather-feels">--°</div></div>
+      </div>
+      <div id="weather-forecast"></div>
+    </article>
+
+    <!-- Gmail -->
+    <article class="card">
+      <div class="card-header">
+        <div class="card-title">
+          📧 Emails
+          <span class="badge" id="gmail-badge">0</span>
+        </div>
+        <button class="btn-integration" id="btn-google-connect" onclick="googleConnect()" style="display:none">Conectar</button>
+      </div>
+      <div class="list-scroll" id="email-list">
+        <div class="placeholder-text">Carregando…</div>
+      </div>
+    </article>
+
+    <!-- Calendar -->
+    <article class="card">
+      <div class="card-header">
+        <div class="card-title">📅 Agenda</div>
+      </div>
+      <div class="list-scroll" id="event-list">
+        <div class="placeholder-text">Carregando…</div>
+      </div>
+    </article>
+
+    <!-- WhatsApp -->
+    <article class="card">
+      <div class="card-header">
+        <div class="card-title">
+          💬 WhatsApp
+          <span class="badge" id="wa-badge">0</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-integration" onclick="testWhatsApp()">Testar</button>
+          <button class="btn-integration" onclick="clearWhatsApp()">Limpar</button>
+        </div>
+      </div>
+      <div class="list-scroll" id="wa-list">
+        <div class="placeholder-text">Aguardando notificações via Evolution API...</div>
+      </div>
+      <div class="webhook-info">
+        Webhook: <code id="webhook-url">—</code>
+      </div>
+    </article>
+
+  </section>
+</main>
+
+<!-- Voice FAB -->
+<button class="voice-fab" id="voice-fab" title="Falar (V)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+  </svg>
+</button>
+
+<div class="voice-bubble" id="voice-bubble" data-type="assistant">
+  <div id="voice-transcript">—</div>
+</div>
+
+<!-- Notif pop-up stack (bottom-right) -->
+<div class="notif-popup-stack" id="notif-popup-stack"></div>
+
+<!-- Settings Panel -->
+<div class="settings-overlay" id="settings-overlay"></div>
+<aside class="settings-panel" id="settings-panel">
+  <header class="settings-header">
+    <h2>Configurações</h2>
+    <button class="icon-btn" id="btn-close-settings">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="settings-body">
+
+    <div class="s-section">
+      <h3>Pessoal</h3>
+      <div class="s-field">
+        <label for="s-username">Seu nome</label>
+        <input type="text" id="s-username" placeholder="Como te chamar?">
+      </div>
+      <div class="s-field">
+        <label for="s-city">Cidade (clima)</label>
+        <input type="text" id="s-city" placeholder="São Paulo">
+        <button class="btn-integration" onclick="useGeoLocation()" style="margin-top:6px">📍 Usar minha localização</button>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <h3>Aparência</h3>
+      <div class="s-field">
+        <label>Cor de destaque</label>
+        <div class="color-swatches">
+          <div class="color-swatch" data-color="#4facfe" style="background:#4facfe"></div>
+          <div class="color-swatch" data-color="#a78bfa" style="background:#a78bfa"></div>
+          <div class="color-swatch" data-color="#34d399" style="background:#34d399"></div>
+          <div class="color-swatch" data-color="#f472b6" style="background:#f472b6"></div>
+          <div class="color-swatch" data-color="#fb923c" style="background:#fb923c"></div>
+          <div class="color-swatch" data-color="#f87171" style="background:#f87171"></div>
+        </div>
+        <input type="color" id="s-color-custom" value="#4facfe" style="margin-top:8px">
+      </div>
+
+      <div class="s-field">
+        <label>Wallpaper</label>
+        <div class="wp-grid" id="wp-grid"></div>
+        <div class="wp-customizer" id="wp-customizer">
+          <input type="color" id="wp1" value="#5b2bdc" title="Cor 1">
+          <input type="color" id="wp2" value="#1e64dc" title="Cor 2">
+          <input type="color" id="wp3" value="#00c8b4" title="Cor 3">
+          <input type="color" id="wp4" value="#c83282" title="Cor 4">
+          <input type="color" id="wpbase" value="#06060f" title="Base">
+        </div>
+      </div>
+
+      <div class="s-toggle">
+        <label for="s-auto-night">Modo escuro automático</label>
+        <input type="checkbox" id="s-auto-night">
+      </div>
+      <div class="s-field">
+        <label>Horário noite</label>
+        <div style="display:flex;gap:8px">
+          <input type="time" id="s-night-from" value="22:00">
+          <input type="time" id="s-night-to" value="07:00">
+        </div>
+      </div>
+    </div>
+
+    <div class="s-section">
+      <h3>Voz</h3>
+      <div class="s-toggle">
+        <label for="s-voice-enabled">Ativar voz</label>
+        <input type="checkbox" id="s-voice-enabled" checked>
+      </div>
+      <div class="s-toggle">
+        <label for="s-wake-word">Escuta passiva ("Nova")</label>
+        <input type="checkbox" id="s-wake-word">
+      </div>
+      <div class="s-toggle">
+        <label for="s-premium-voice">Voz premium (ElevenLabs)</label>
+        <input type="checkbox" id="s-premium-voice" checked>
+      </div>
+      <div class="s-field">
+        <label for="s-voice-rate">Velocidade da fala: <span id="s-voice-rate-val">1.0</span></label>
+        <input type="range" id="s-voice-rate" min="0.5" max="1.5" step="0.05" value="1">
+      </div>
+    </div>
+
+    <!-- INTEGRAÇÕES -->
+    <div class="s-section">
+      <h3>Integrações</h3>
+
+      <!-- Google -->
+      <div class="integ-card" id="integ-google">
+        <div class="integ-card-head">
+          <div class="integ-avatar google" id="google-avatar">G</div>
+          <div class="integ-card-info">
+            <div class="integ-card-name">
+              Google
+              <span class="status-pill" id="google-status-pill">Desconectado</span>
+            </div>
+            <div class="integ-card-sub" id="google-status-text">
+              Conecte para Gmail e Agenda
+            </div>
+          </div>
+        </div>
+        <div class="integ-card-actions" id="google-actions">
+          <button class="primary" onclick="googleConnect()">Conectar</button>
+        </div>
+
+        <!-- Filtros de Email (aparece só quando conectado) -->
+        <div class="integ-filters" id="email-filters" style="display:none">
+          <div class="s-toggle">
+            <label for="s-email-only-unread">Apenas não lidos</label>
+            <input type="checkbox" id="s-email-only-unread" checked>
+          </div>
+          <div class="s-toggle">
+            <label for="s-email-only-recent">Apenas das últimas 24h</label>
+            <input type="checkbox" id="s-email-only-recent">
+          </div>
+          <div class="s-toggle">
+            <label for="s-email-show-promotions">Incluir promoções</label>
+            <input type="checkbox" id="s-email-show-promotions">
+          </div>
+          <div class="s-field">
+            <label for="s-email-blacklist" style="font-size:12px">Ignorar remetentes (1 por linha)</label>
+            <textarea id="s-email-blacklist" placeholder="newsletter@...&#10;noreply@..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp -->
+      <div class="integ-card" id="integ-whatsapp">
+        <div class="integ-card-head">
+          <div class="integ-avatar whatsapp">💬</div>
+          <div class="integ-card-info">
+            <div class="integ-card-name">
+              WhatsApp
+              <span class="status-pill" id="wa-status-pill">Desconectado</span>
+            </div>
+            <div class="integ-card-sub" id="wa-status-text">
+              Via Evolution API
+            </div>
+          </div>
+        </div>
+        <div class="integ-card-actions" id="wa-actions">
+          <button class="primary" onclick="waOpenQR()">📱 Conectar QR</button>
+          <button class="secondary" onclick="waCheckStatus()">🔄 Atualizar</button>
+        </div>
+
+        <!-- Aviso quando localhost -->
+        <div class="webhook-warning" id="webhook-warning" style="display:none">
+          <div>
+            <strong>NOVA em localhost</strong> — você consegue conectar normalmente,
+            mas mensagens em tempo real só vão chegar quando expor a URL pública
+            (configure <code>NOVA_PUBLIC_URL</code> no .env).
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="btn-primary" onclick="saveSettings()">Salvar configurações</button>
+  </div>
+</aside>
+
+<!-- Notif Panel (lateral) -->
+<aside class="notif-panel" id="notif-panel">
+  <header class="notif-panel-header">
+    <h2 style="font-size:18px">Notificações</h2>
+    <button class="icon-btn" onclick="document.getElementById('notif-panel').classList.remove('open')">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </header>
+  <div class="notif-panel-body" id="notif-panel-list">
+    <div class="placeholder-text">Nenhuma notificação</div>
+  </div>
+</aside>
+
+<!-- Modal QR Code WhatsApp -->
+<div class="qr-modal-overlay" id="qr-modal-overlay">
+  <div class="qr-modal">
+    <button class="qr-modal-close" id="qr-modal-close" aria-label="Fechar">×</button>
+
+    <div class="qr-modal-icon">💬</div>
+    <h2 id="qr-modal-title">Conectar WhatsApp</h2>
+    <p class="qr-modal-sub" id="qr-modal-subtitle">
+      Escaneie o QR code com seu WhatsApp pra conectar
+    </p>
+
+    <div class="qr-box loading" id="qr-box">
+      <img id="qr-image" src="" alt="QR Code" style="display:none">
+    </div>
+
+    <div class="qr-status" id="qr-status">
+      <span class="qr-status-dot"></span>
+      <span id="qr-status-text">Gerando QR code...</span>
+    </div>
+
+    <div class="qr-instructions">
+      <ol>
+        <li>Abra o <strong>WhatsApp</strong> no seu celular</li>
+        <li>Toque em <strong>⋮ Menu</strong> (Android) ou <strong>Configurações</strong> (iOS)</li>
+        <li>Vá em <strong>Aparelhos conectados</strong> → <strong>Conectar aparelho</strong></li>
+        <li>Aponte a câmera para o QR code acima</li>
+      </ol>
+    </div>
+
+    <div class="qr-actions">
+      <button class="secondary" onclick="waRefreshQR()">🔄 Novo QR</button>
+      <button class="primary" id="qr-modal-done-btn" onclick="waCloseQRModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPTS
+     ═══════════════════════════════════════════════════════════ -->
+
+<!-- Idle config (antes do idle.js) -->
+<script>
+  window.NOVA_IDLE_CONFIG = {
+    timeout: 30 * 1000,   // 30s sem interação → idle
+    debug: true,
+  };
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+
+<!-- ═══════════════════════════════════════════════════════════
+     Bootstrap inline — audio unlock, wallpapers, island, popups
+     ═══════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  'use strict';
+
+  // ─── 1) AUDIO UNLOCK ─────────────────────────────────────
+  let audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    window.NOVA_AUDIO_UNLOCKED = true;
+
+    try {
+      if (window.speechSynthesis) {
+        const u = new SpeechSynthesisUtterance('');
+        u.volume = 0;
+        window.speechSynthesis.speak(u);
+        window.speechSynthesis.getVoices();
+      }
+    } catch (e) {}
+    try {
+      const a = new Audio();
+      a.volume = 0;
+      a.play().catch(() => {});
+    } catch (e) {}
+
+    document.getElementById('audio-unlock')?.classList.add('hidden');
+    console.log('[NOVA] 🔓 Áudio destravado');
+  }
+  window.NOVA_AUDIO_UNLOCKED = false;
+  window.unlockNovaAudio = unlockAudio;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btn-audio-unlock')?.addEventListener('click', unlockAudio);
+    document.getElementById('audio-unlock')?.addEventListener('click', unlockAudio);
+    ['click', 'touchstart', 'keydown'].forEach(evt => {
+      document.addEventListener(evt, unlockAudio, { once: true, capture: true });
+    });
+  });
+
+  // ─── 2) WALLPAPERS ───────────────────────────────────────
+  const WALLPAPERS = [
+    { name:'Cosmos', c1:'#5b2bdc', c2:'#1e64dc', c3:'#00c8b4', c4:'#c83282', base:'#06060f' },
+    { name:'Sunset', c1:'#ff6b6b', c2:'#feca57', c3:'#ff9ff3', c4:'#ee5a6f', base:'#1a0a14' },
+    { name:'Ocean',  c1:'#0099f7', c2:'#00d2ff', c3:'#4facfe', c4:'#3742fa', base:'#040d1f' },
+    { name:'Forest', c1:'#11998e', c2:'#38ef7d', c3:'#56ab2f', c4:'#a8e063', base:'#051a14' },
+    { name:'Lava',   c1:'#ff416c', c2:'#ff4b2b', c3:'#f7b733', c4:'#fc4a1a', base:'#1a0606' },
+    { name:'Mint',   c1:'#43e97b', c2:'#38f9d7', c3:'#4facfe', c4:'#00f2fe', base:'#04141a' },
+    { name:'Aurora', c1:'#a18cd1', c2:'#fbc2eb', c3:'#84fab0', c4:'#8fd3f4', base:'#0a0820' },
+    { name:'Custom', custom:true },
+  ];
+  function applyWallpaper(wp) {
+    const r = document.documentElement;
+    r.style.setProperty('--wp-1', wp.c1);
+    r.style.setProperty('--wp-2', wp.c2);
+    r.style.setProperty('--wp-3', wp.c3);
+    r.style.setProperty('--wp-4', wp.c4);
+    r.style.setProperty('--wp-base', wp.base);
+  }
+  function getWallpaperState() {
+    try { return JSON.parse(localStorage.getItem('nova_wallpaper') || '{}'); }
+    catch { return {}; }
+  }
+  function saveWallpaperState(state) {
+    localStorage.setItem('nova_wallpaper', JSON.stringify(state));
+  }
+  function setWallpaper(idx) {
+    const preset = WALLPAPERS[idx];
+    if (!preset) return;
+    const state = getWallpaperState();
+    state.index = idx;
+    if (preset.custom) {
+      const wp = state.custom || { c1:'#5b2bdc', c2:'#1e64dc', c3:'#00c8b4', c4:'#c83282', base:'#06060f' };
+      applyWallpaper(wp);
+      document.getElementById('wp-customizer')?.classList.add('show');
+    } else {
+      applyWallpaper(preset);
+      document.getElementById('wp-customizer')?.classList.remove('show');
+    }
+    saveWallpaperState(state);
+    document.querySelectorAll('.wp-preset').forEach((el,i) =>
+      el.classList.toggle('on', i === idx));
+  }
+  function buildWallpaperGrid() {
+    const grid = document.getElementById('wp-grid');
+    if (!grid) return;
+    const state = getWallpaperState();
+    const activeIdx = state.index ?? 0;
+    grid.innerHTML = WALLPAPERS.map((wp, i) => {
+      if (wp.custom) return `<div class="wp-preset custom ${i===activeIdx?'on':''}" data-i="${i}" title="Custom">+</div>`;
+      const bg = `radial-gradient(ellipse at 18% 12%, ${wp.c1} 0%, transparent 55%),
+                  radial-gradient(ellipse at 82% 88%, ${wp.c2} 0%, transparent 55%),
+                  radial-gradient(ellipse at 88% 8%, ${wp.c3} 0%, transparent 50%),
+                  radial-gradient(ellipse at 12% 92%, ${wp.c4} 0%, transparent 50%),
+                  ${wp.base}`;
+      return `<div class="wp-preset ${i===activeIdx?'on':''}" data-i="${i}" style="background:${bg}" title="${wp.name}"></div>`;
+    }).join('');
+    grid.querySelectorAll('.wp-preset').forEach(el => {
+      el.addEventListener('click', () => setWallpaper(parseInt(el.dataset.i)));
+    });
+  }
+  function loadInitialWallpaper() {
+    const state = getWallpaperState();
+    const idx = state.index ?? 0;
+    const preset = WALLPAPERS[idx];
+    if (!preset) return;
+    if (preset.custom && state.custom) applyWallpaper(state.custom);
+    else if (!preset.custom) applyWallpaper(preset);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    ['wp1','wp2','wp3','wp4','wpbase'].forEach(id => {
+      const key = id === 'wpbase' ? 'base' : id.replace('wp','c');
+      const el = document.getElementById(id);
+      if (!el) return;
+      const state = getWallpaperState();
+      if (state.custom?.[key]) el.value = state.custom[key];
+      el.addEventListener('input', e => {
+        const state = getWallpaperState();
+        state.custom = state.custom || { c1:'#5b2bdc', c2:'#1e64dc', c3:'#00c8b4', c4:'#c83282', base:'#06060f' };
+        state.custom[key] = e.target.value;
+        state.index = WALLPAPERS.findIndex(w => w.custom);
+        applyWallpaper(state.custom);
+        saveWallpaperState(state);
+        document.querySelectorAll('.wp-preset').forEach((el,i) =>
+          el.classList.toggle('on', i === state.index));
+      });
+    });
+  });
+
+  // ─── 3) DYNAMIC ISLAND ───────────────────────────────────
+  const ISLAND = { state: 'compact', timer: null };
+
+  function setIsland(state, data = {}) {
+    const isl = document.getElementById('island');
+    if (!isl) return;
+    clearTimeout(ISLAND.timer);
+
+    isl.classList.remove('is-compact','is-notif','is-voice','is-timer','is-weather','is-charging');
+    isl.classList.add(`is-${state}`);
+    ISLAND.state = state;
+    isl.classList.toggle('is-listening', state === 'voice');
+
+    if (state === 'notif') {
+      const icon = document.getElementById('isl-notif-icon');
+      const isEmail = data.kind === 'email';
+      icon.className = 'isl-notif-icon' + (isEmail ? ' email' : '');
+      icon.textContent = isEmail ? '📧' : '💬';
+      document.getElementById('isl-notif-from').textContent = data.from || '—';
+      document.getElementById('isl-notif-msg').textContent = (data.msg || '').slice(0, 100);
+      ISLAND.timer = setTimeout(() => setIsland('compact'), 5500);
+    } else if (state === 'voice') {
+      document.getElementById('isl-voice-text').textContent = data.text || 'Ouvindo…';
+    } else if (state === 'weather') {
+      document.getElementById('isl-weather-icon').textContent = data.icon || '⛅';
+      document.getElementById('isl-weather-temp').textContent = (data.temp ?? '--') + '°';
+      document.getElementById('isl-weather-desc').textContent = data.desc || '—';
+      ISLAND.timer = setTimeout(() => setIsland('compact'), 4500);
+    } else if (state === 'charging') {
+      document.getElementById('isl-battery-text').textContent = (data.level ?? '--') + '%';
+      ISLAND.timer = setTimeout(() => setIsland('compact'), 4000);
+    } else if (state === 'timer') {
+      document.getElementById('isl-timer-text').textContent = data.text || '00:00';
+    } else if (state === 'compact') {
+      updateCompactWeather();
+    }
+  }
+
+  function updateCompactWeather() {
+    const w = window.LAST_WEATHER;
+    if (!w) return;
+    const icon = document.getElementById('isl-mini-weather-icon');
+    const temp = document.getElementById('isl-mini-weather-temp');
+    if (icon) icon.textContent = w.icon || '⛅';
+    if (temp) temp.textContent = (w.temp != null ? Math.round(w.temp) : '--') + '°';
+  }
+
+  function updateIslandTime() {
+    const el = document.getElementById('isl-time');
+    if (!el) return;
+    const n = new Date();
+    el.textContent = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+  }
+  setInterval(updateIslandTime, 1000);
+  updateIslandTime();
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('island')?.addEventListener('click', () => {
+      if (ISLAND.state !== 'compact') setIsland('compact');
+    });
+  });
+
+  if (navigator.getBattery) {
+    navigator.getBattery().then(bat => {
+      let last = bat.charging;
+      bat.addEventListener('chargingchange', () => {
+        if (bat.charging && !last) setIsland('charging', { level: Math.round(bat.level * 100) });
+        last = bat.charging;
+      });
+    });
+  }
+
+  window.NOVA_ISLAND = { set: setIsland, get state() { return ISLAND.state; } };
+
+  // ─── 4) NOTIF POP-UPS (bottom-right) ─────────────────────
+  function pushPopup({ from, msg, kind = 'whatsapp', time = '' }) {
+    const stack = document.getElementById('notif-popup-stack');
+    if (!stack) return;
+
+    const el = document.createElement('div');
+    el.className = 'notif-popup';
+
+    const safeFrom = String(from || '').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+    const safeMsg  = String(msg || '').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+    const safeTime = String(time || new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}));
+    const initials = (from || '?').trim().split(/\s+/).slice(0,2)
+      .map(p => p[0] || '').join('').toUpperCase() || '?';
+
+    el.innerHTML = `
+      <div class="notif-popup-avatar ${kind}">${initials}</div>
+      <div class="notif-popup-body">
+        <div class="notif-popup-from">${safeFrom}</div>
+        <div class="notif-popup-msg">${safeMsg}</div>
+        <div class="notif-popup-time">${safeTime}</div>
+      </div>
+      <button class="notif-popup-close" aria-label="Fechar">×</button>
+      <div class="notif-popup-progress"></div>
+    `;
+    stack.appendChild(el);
+
+    while (stack.children.length > 4) {
+      const old = stack.firstElementChild;
+      old.classList.add('leaving');
+      setTimeout(() => old.remove(), 400);
+    }
+
+    let timer = setTimeout(removePopup, 5000);
+    const progress = el.querySelector('.notif-popup-progress');
+
+    el.addEventListener('mouseenter', () => {
+      clearTimeout(timer);
+      if (progress) progress.style.animationPlayState = 'paused';
+    });
+    el.addEventListener('mouseleave', () => {
+      timer = setTimeout(removePopup, 2500);
+      if (progress) progress.style.animationPlayState = 'running';
+    });
+
+    el.addEventListener('click', (ev) => {
+      if (ev.target.closest('.notif-popup-close')) return;
+      document.getElementById('notif-panel')?.classList.add('open');
+      removePopup();
+    });
+    el.querySelector('.notif-popup-close')?.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      clearTimeout(timer);
+      removePopup();
+    });
+
+    function removePopup() {
+      el.classList.add('leaving');
+      setTimeout(() => el.remove(), 400);
+    }
+  }
+  window.NOVA_POPUP = { push: pushPopup };
+
+  // ─── 5) HOOKS GLOBAIS ────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    // Voice → Island
+    const tryHookVoice = () => {
+      if (!window.NOVA_VOICE) { setTimeout(tryHookVoice, 100); return; }
+      const orig = window.NOVA_VOICE.showBubble;
+      window.NOVA_VOICE.showBubble = function(text, type) {
+        orig?.call(this, text, type);
+        if (type === 'listening') {
+          setIsland('voice', { text: text || 'Ouvindo…' });
+        } else if (type === 'user') {
+          setIsland('voice', { text });
+        } else if (type === 'assistant') {
+          clearTimeout(ISLAND.timer);
+          ISLAND.timer = setTimeout(() => {
+            if (ISLAND.state === 'voice') setIsland('compact');
+          }, 3500);
+        }
+      };
+      const origHide = window.NOVA_VOICE.hideBubble;
+      window.NOVA_VOICE.hideBubble = function() {
+        origHide?.call(this);
+        if (ISLAND.state === 'voice') setIsland('compact');
+      };
+      console.log('[NOVA Bootstrap] ✅ Voice hooks instalados');
+    };
+    tryHookVoice();
+
+    // Socket → Pop-ups + Island
+    const tryHookSocket = () => {
+      if (!window.novaSocket) { setTimeout(tryHookSocket, 100); return; }
+
+      window.novaSocket.on('whatsapp_notification', (data) => {
+        const n = data?.notification || {};
+        pushPopup({ from: n.from, msg: n.message, kind: 'whatsapp', time: n.time });
+        setIsland('notif', { from: n.from, msg: n.message, kind: 'whatsapp' });
+      });
+
+      let lastEmailIds = new Set();
+      window.novaSocket.on('gmail_update', (data) => {
+        if (!data || !Array.isArray(data.emails)) return;
+        const currentIds = new Set(data.emails.map(e => e.id));
+        if (lastEmailIds.size > 0) {
+          const novos = data.emails.filter(e => !lastEmailIds.has(e.id));
+          novos.slice(0, 2).forEach(e => {
+            pushPopup({ from: e.from, msg: e.subject, kind: 'email', time: e.date });
+          });
+        }
+        lastEmailIds = currentIds;
+      });
+
+      window.novaSocket.on('weather_data', (w) => {
+        window.LAST_WEATHER = w;
+        if (ISLAND.state === 'compact') updateCompactWeather();
+      });
+
+      console.log('[NOVA Bootstrap] ✅ Socket hooks instalados');
+    };
+    tryHookSocket();
+
+    // Voice rate slider live update
+    document.getElementById('s-voice-rate')?.addEventListener('input', e => {
+      const valEl = document.getElementById('s-voice-rate-val');
+      if (valEl) valEl.textContent = parseFloat(e.target.value).toFixed(2);
+    });
+
+    // Conn status
+    const tryStatus = () => {
+      if (!window.novaSocket) { setTimeout(tryStatus, 200); return; }
+      const status = document.getElementById('conn-status');
+      window.novaSocket.on('connect',    () => { if (status) status.textContent = 'NOVA online'; });
+      window.novaSocket.on('disconnect', () => { if (status) status.textContent = 'desconectada'; });
+    };
+    tryStatus();
+  });
+
+  // Init wallpaper antes de tudo
+  loadInitialWallpaper();
+  document.addEventListener('DOMContentLoaded', buildWallpaperGrid);
+
+  console.log('%c🌟 NOVA Dashboard', 'font-size:16px;font-weight:700;color:#4facfe;');
+})();
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════
+     INTEGRAÇÕES — Google + WhatsApp (Evolution) + Filtros
+     ═══════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  'use strict';
+
+  const $ = (sel) => document.querySelector(sel);
+
+  function showToast(msg, type = 'info') {
+    if (window.NOVA_UI?.showToast) {
+      window.NOVA_UI.showToast(msg, type);
+    } else {
+      console.log(`[Toast ${type}]`, msg);
+    }
+  }
+
+  // ─── 1) GOOGLE ──────────────────────────────────────────
+
+  async function googleCheckStatus() {
+    try {
+      const r = await fetch('/auth/google/status');
+      const data = await r.json();
+      renderGoogleStatus(data);
+      return data;
+    } catch (e) {
+      console.warn('[NOVA] google status error', e);
+      renderGoogleStatus({ connected: false });
+      return { connected: false };
+    }
+  }
+
+  function renderGoogleStatus(data) {
+    const pill = $('#google-status-pill');
+    const subtext = $('#google-status-text');
+    const actions = $('#google-actions');
+    const avatar = $('#google-avatar');
+    const filters = $('#email-filters');
+    if (!pill) return;
+
+    if (data.connected) {
+      pill.textContent = 'Conectado';
+      pill.classList.add('connected');
+      pill.classList.remove('connecting');
+
+      const email = data.email || 'Conectado';
+      const name = data.user || '';
+      subtext.textContent = name ? `${name} • ${email}` : email;
+
+      if (data.picture) {
+        avatar.classList.add('has-pic');
+        avatar.style.setProperty('--pic', `url("${data.picture}")`);
+        avatar.textContent = '';
+      } else {
+        avatar.classList.remove('has-pic');
+        avatar.style.removeProperty('--pic');
+        avatar.textContent = (name[0] || email[0] || 'G').toUpperCase();
+      }
+
+      actions.innerHTML = `
+        <button class="secondary" onclick="googleRefresh()">🔄 Atualizar</button>
+        <button class="danger" onclick="googleDisconnect()">Desconectar</button>
+      `;
+      filters.style.display = 'grid';
+    } else {
+      pill.textContent = 'Desconectado';
+      pill.classList.remove('connected', 'connecting');
+      subtext.textContent = 'Conecte para Gmail e Agenda';
+      avatar.classList.remove('has-pic');
+      avatar.style.removeProperty('--pic');
+      avatar.textContent = 'G';
+      actions.innerHTML = `<button class="primary" onclick="googleConnect()">Conectar</button>`;
+      filters.style.display = 'none';
+    }
+  }
+
+  window.googleConnect = function() {
+    showToast('Abrindo login do Google...', 'info');
+    sessionStorage.setItem('nova_google_connecting', '1');
+    window.location.href = '/auth/google';
+  };
+
+  window.googleDisconnect = async function() {
+    if (!confirm('Desconectar do Google? Você vai parar de receber Gmail e eventos da Agenda.')) return;
+    try {
+      const r = await fetch('/auth/google/disconnect', { method: 'POST' });
+      if (r.ok) {
+        showToast('Google desconectado', 'success');
+        await googleCheckStatus();
+        window.novaSocket?.emit('request_gmail');
+        window.novaSocket?.emit('request_calendar');
+      } else {
+        showToast('Falha ao desconectar', 'error');
+      }
+    } catch (e) {
+      showToast('Erro ao desconectar', 'error');
+    }
+  };
+
+  window.googleRefresh = async function() {
+    showToast('Atualizando dados do Google...', 'info');
+    window.novaSocket?.emit('request_gmail');
+    window.novaSocket?.emit('request_calendar');
+    await googleCheckStatus();
+  };
+
+  // ─── 2) FILTROS DE EMAIL (localStorage) ─────────────────
+
+  const FILTERS_KEY = 'nova_email_filters';
+
+  function loadEmailFilters() {
+    try { return JSON.parse(localStorage.getItem(FILTERS_KEY) || '{}'); }
+    catch { return {}; }
+  }
+
+  function saveEmailFilters() {
+    const filters = {
+      onlyUnread: $('#s-email-only-unread')?.checked ?? true,
+      onlyRecent: $('#s-email-only-recent')?.checked ?? false,
+      showPromotions: $('#s-email-show-promotions')?.checked ?? false,
+      blacklist: ($('#s-email-blacklist')?.value || '')
+        .split('\n').map(s => s.trim().toLowerCase()).filter(Boolean),
+    };
+    localStorage.setItem(FILTERS_KEY, JSON.stringify(filters));
+    return filters;
+  }
+
+  function applyEmailFiltersUI() {
+    const f = loadEmailFilters();
+    if ($('#s-email-only-unread')) $('#s-email-only-unread').checked = f.onlyUnread ?? true;
+    if ($('#s-email-only-recent')) $('#s-email-only-recent').checked = f.onlyRecent ?? false;
+    if ($('#s-email-show-promotions')) $('#s-email-show-promotions').checked = f.showPromotions ?? false;
+    if ($('#s-email-blacklist')) $('#s-email-blacklist').value = (f.blacklist || []).join('\n');
+  }
+
+  function filterEmailsClient(emails) {
+    if (!Array.isArray(emails)) return emails;
+    const f = loadEmailFilters();
+    const blacklist = f.blacklist || [];
+    const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+
+    return emails.filter(e => {
+      if (f.onlyUnread && e.read === true) return false;
+      if (f.onlyRecent && e.timestamp) {
+        const ts = typeof e.timestamp === 'number' ? e.timestamp * 1000 : new Date(e.timestamp).getTime();
+        if (ts < oneDayAgo) return false;
+      }
+      if (!f.showPromotions) {
+        const subj = (e.subject || '').toLowerCase();
+        const from = (e.from || '').toLowerCase();
+        const promoKeywords = ['promoção', 'oferta', 'desconto', 'newsletter', 'unsubscribe', 'sale', '% off'];
+        if (promoKeywords.some(k => subj.includes(k) || from.includes(k))) return false;
+      }
+      if (blacklist.length) {
+        const from = (e.from || '').toLowerCase();
+        if (blacklist.some(b => from.includes(b))) return false;
+      }
+      return true;
+    });
+  }
+
+  function attachFilterListeners() {
+    ['s-email-only-unread', 's-email-only-recent', 's-email-show-promotions'].forEach(id => {
+      $('#' + id)?.addEventListener('change', () => {
+        saveEmailFilters();
+        if (window.LAST_GMAIL_DATA && window.NOVA_WIDGETS?.renderGmail) {
+          const filtered = filterEmailsClient(window.LAST_GMAIL_DATA.emails || []);
+          window.NOVA_WIDGETS.renderGmail({ ...window.LAST_GMAIL_DATA, emails: filtered });
+        }
+      });
+    });
+
+    let blacklistTimer;
+    $('#s-email-blacklist')?.addEventListener('input', () => {
+      clearTimeout(blacklistTimer);
+      blacklistTimer = setTimeout(() => {
+        saveEmailFilters();
+        if (window.LAST_GMAIL_DATA && window.NOVA_WIDGETS?.renderGmail) {
+          const filtered = filterEmailsClient(window.LAST_GMAIL_DATA.emails || []);
+          window.NOVA_WIDGETS.renderGmail({ ...window.LAST_GMAIL_DATA, emails: filtered });
+        }
+      }, 600);
+    });
+  }
+
+  // ─── 3) WHATSAPP / EVOLUTION ─────────────────────────────
+
+  let waPollTimer = null;
+  let waModalOpen = false;
+  let waConnectedOnce = false;
+
+  function setQRBoxState(state, msg) {
+    const box = $('#qr-box');
+    const status = $('#qr-status');
+    const statusText = $('#qr-status-text');
+    if (!box || !status) return;
+
+    box.classList.remove('loading', 'connected', 'error');
+    status.classList.remove('success', 'error');
+
+    if (state === 'loading') {
+      box.classList.add('loading');
+      $('#qr-image').style.display = 'none';
+      statusText.textContent = msg || 'Gerando QR code...';
+    } else if (state === 'qr') {
+      $('#qr-image').style.display = 'block';
+      statusText.textContent = msg || 'Aguardando você escanear...';
+    } else if (state === 'connected') {
+      box.classList.add('connected');
+      $('#qr-image').style.display = 'none';
+      status.classList.add('success');
+      statusText.textContent = msg || 'Conectado!';
+    } else if (state === 'error') {
+      box.classList.add('error');
+      $('#qr-image').style.display = 'none';
+      status.classList.add('error');
+      statusText.textContent = msg || 'Erro ao conectar';
+    }
+  }
+
+  async function waCheckStatus(silent = false) {
+    try {
+      const r = await fetch('/api/evolution/status');
+      const data = await r.json();
+      renderWAStatus(data);
+      return data;
+    } catch (e) {
+      console.warn('[NOVA] WA status error', e);
+      if (!silent) showToast('Erro ao consultar WhatsApp', 'error');
+      return { state: 'error', connected: false };
+    }
+  }
+  window.waCheckStatus = waCheckStatus;
+
+  function renderWAStatus(data) {
+    const pill = $('#wa-status-pill');
+    const subtext = $('#wa-status-text');
+    const actions = $('#wa-actions');
+    if (!pill) return;
+
+    pill.classList.remove('connected', 'connecting');
+
+    if (data.connected || data.state === 'open') {
+      pill.textContent = 'Conectado';
+      pill.classList.add('connected');
+      const phone = formatPhone(data.number);
+      const profile = data.profile_name;
+      subtext.textContent = profile && phone ? `${profile} • ${phone}` :
+                            phone ? phone :
+                            'Conectado via Evolution API';
+      actions.innerHTML = `
+        <button class="secondary" onclick="waCheckStatus()">🔄 Atualizar</button>
+        <button class="danger" onclick="waDisconnect()">Desconectar</button>
+      `;
+    } else if (data.state === 'connecting') {
+      pill.textContent = 'Conectando';
+      pill.classList.add('connecting');
+      subtext.textContent = 'Aguardando QR code...';
+      actions.innerHTML = `
+        <button class="primary" onclick="waOpenQR()">📱 Ver QR</button>
+        <button class="secondary" onclick="waCheckStatus()">🔄</button>
+      `;
+    } else if (data.state === 'not_created') {
+      pill.textContent = 'Desconectado';
+      subtext.textContent = 'Instância ainda não criada';
+      actions.innerHTML = `
+        <button class="primary" onclick="waOpenQR()">📱 Conectar QR</button>
+      `;
+    } else {
+      pill.textContent = 'Desconectado';
+      subtext.textContent = data.error || 'Via Evolution API';
+      actions.innerHTML = `
+        <button class="primary" onclick="waOpenQR()">📱 Conectar QR</button>
+        <button class="secondary" onclick="waCheckStatus()">🔄</button>
+      `;
+    }
+  }
+
+  function formatPhone(number) {
+    if (!number) return '';
+    let n = String(number).split('@')[0].replace(/\D/g, '');
+    if (n.length >= 12 && n.startsWith('55')) {
+      const ddi = n.slice(0, 2);
+      const ddd = n.slice(2, 4);
+      const rest = n.slice(4);
+      const half = Math.ceil(rest.length / 2);
+      return `+${ddi} (${ddd}) ${rest.slice(0, half)}-${rest.slice(half)}`;
+    }
+    return '+' + n;
+  }
+
+  window.waOpenQR = async function() {
+    waConnectedOnce = false;
+    const overlay = $('#qr-modal-overlay');
+    if (!overlay) return;
+    overlay.classList.add('visible');
+    waModalOpen = true;
+    setQRBoxState('loading');
+    await waFetchQR();
+    waStartPolling();
+  };
+
+  window.waCloseQRModal = function() {
+    const overlay = $('#qr-modal-overlay');
+    if (!overlay) return;
+    overlay.classList.remove('visible');
+    waModalOpen = false;
+    waStopPolling();
+  };
+
+  window.waRefreshQR = async function() {
+    setQRBoxState('loading', 'Gerando novo QR...');
+    await waFetchQR();
+  };
+
+  async function waFetchQR() {
+    try {
+      const r = await fetch('/api/evolution/connect', { method: 'POST' });
+      const data = await r.json();
+
+      if (!r.ok) {
+        setQRBoxState('error', data.error || 'Falha ao conectar');
+        return;
+      }
+
+      if (data.state === 'open' || data.connected) {
+        setQRBoxState('connected', '✓ WhatsApp conectado!');
+        onWAConnected();
+        return;
+      }
+
+      if (data.qr) {
+        const img = $('#qr-image');
+        img.src = data.qr.startsWith('data:') ? data.qr : `data:image/png;base64,${data.qr}`;
+        setQRBoxState('qr', 'Aguardando você escanear...');
+        if (!data.webhook_configured) {
+          $('#webhook-warning').style.display = 'flex';
+        }
+      } else {
+        setQRBoxState('error', 'QR code não recebido. Tente "Novo QR".');
+      }
+    } catch (e) {
+      console.warn('[NOVA] fetchQR error', e);
+      setQRBoxState('error', 'Erro de rede ao gerar QR');
+    }
+  }
+
+  function waStartPolling() {
+    waStopPolling();
+    waPollTimer = setInterval(async () => {
+      const data = await waCheckStatus(true);
+      if (data.connected || data.state === 'open') {
+        if (waModalOpen && !waConnectedOnce) {
+          waConnectedOnce = true;
+          setQRBoxState('connected', '🎉 WhatsApp conectado!');
+          onWAConnected();
+          setTimeout(() => waCloseQRModal(), 2500);
+        }
+        waStopPolling();
+      }
+    }, 2500);
+  }
+
+  function waStopPolling() {
+    if (waPollTimer) {
+      clearInterval(waPollTimer);
+      waPollTimer = null;
+    }
+  }
+
+  function onWAConnected() {
+    showToast('🎉 WhatsApp conectado com sucesso!', 'success');
+    if (window.NOVA_VOICE?.speak) {
+      window.NOVA_VOICE.speak('WhatsApp conectado!', { showOnly: false });
+    }
+    setTimeout(() => {
+      window.novaSocket?.emit('request_whatsapp');
+    }, 1000);
+  }
+
+  window.waDisconnect = async function() {
+    if (!confirm('Desconectar o WhatsApp?\n\nVocê vai precisar escanear o QR code de novo pra reconectar.')) return;
+    try {
+      const r = await fetch('/api/evolution/disconnect', { method: 'POST' });
+      const data = await r.json();
+      if (r.ok) {
+        showToast('WhatsApp desconectado', 'success');
+        await waCheckStatus();
+      } else {
+        showToast(data.error || 'Falha ao desconectar', 'error');
+      }
+    } catch (e) {
+      showToast('Erro de rede', 'error');
+    }
+  };
+
+  // ─── 4) LOCALHOST WARNING ────────────────────────────────
+
+  async function checkPublicURL() {
+    try {
+      const r = await fetch('/api/evolution/health');
+      const data = await r.json();
+      const isLocalhost = !data.public_url;
+      if (isLocalhost) {
+        $('#webhook-warning').style.display = 'flex';
+      }
+    } catch {}
+  }
+
+  // ─── 5) MODAL CONTROLS ───────────────────────────────────
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && waModalOpen) waCloseQRModal();
+  });
+
+  $('#qr-modal-overlay')?.addEventListener('click', (e) => {
+    if (e.target.id === 'qr-modal-overlay') waCloseQRModal();
+  });
+
+  $('#qr-modal-close')?.addEventListener('click', waCloseQRModal);
+
+  // ─── 6) HOOK FILTROS NO GMAIL ────────────────────────────
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const tryHookGmail = () => {
+      if (!window.novaSocket) { setTimeout(tryHookGmail, 200); return; }
+      const originalRender = window.NOVA_WIDGETS?.renderGmail;
+      if (originalRender) {
+        window.NOVA_WIDGETS.renderGmail = function(data) {
+          window.LAST_GMAIL_DATA = data;
+          if (data && Array.isArray(data.emails)) {
+            const filtered = filterEmailsClient(data.emails);
+            return originalRender.call(this, { ...data, emails: filtered });
+          }
+          return originalRender.call(this, data);
+        };
+        console.log('[NOVA] ✅ Filtros de email instalados');
+      } else {
+        setTimeout(tryHookGmail, 200);
+      }
+    };
+    tryHookGmail();
+  });
+
+  // ─── 7) BOOT ─────────────────────────────────────────────
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyEmailFiltersUI();
+    attachFilterListeners();
+    googleCheckStatus();
+    waCheckStatus(true);
+    checkPublicURL();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('connected') === 'google') {
+      showToast('🎉 Google conectado!', 'success');
+      history.replaceState({}, '', window.location.pathname);
+      setTimeout(googleCheckStatus, 500);
+    }
+    if (params.get('error') === 'google_auth_failed') {
+      showToast('❌ Erro ao conectar Google: ' + (params.get('msg') || ''), 'error');
+      history.replaceState({}, '', window.location.pathname);
+    }
+    if (params.get('disconnected') === 'google') {
+      showToast('Google desconectado', 'info');
+      history.replaceState({}, '', window.location.pathname);
+    }
+
+    setInterval(() => {
+      if (!waModalOpen) waCheckStatus(true);
+    }, 30000);
+  });
+
+  // ─── 8) DEBUG GLOBAL ─────────────────────────────────────
+  window.NOVA_INTEGRATIONS = {
+    google: { connect: googleConnect, disconnect: googleDisconnect, status: googleCheckStatus },
+    whatsapp: { openQR: waOpenQR, closeQR: waCloseQRModal, status: waCheckStatus, disconnect: waDisconnect, refreshQR: waRefreshQR },
+    filters: { load: loadEmailFilters, save: saveEmailFilters, apply: filterEmailsClient },
+  };
+
+  console.log('%c🔌 NOVA Integrations',
+    'font-weight:700;color:#34d399;',
+    '\n  • Google:', !!window.googleConnect,
+    '\n  • WhatsApp:', !!window.waOpenQR,
+    '\n  • Debug: window.NOVA_INTEGRATIONS');
+})();
+</script>
+
+<!-- Seus módulos (ordem importa) -->
+<script src="{{ url_for('static', filename='js/clock.js') }}"></script>
+<script src="{{ url_for('static', filename='js/widgets.js') }}"></script>
+<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nova.js') }}"></script>
+<script src="{{ url_for('static', filename='js/idle.js') }}"></script>
+
+</body>
+</html>

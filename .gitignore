@@ -1,0 +1,120 @@
+# ═══ NOVA — .gitignore ═══
+
+# ─── Segredos e credenciais (NUNCA commitar!) ─────
+.env
+.env.local
+.env.production
+.env.*.local
+*.env
+google_token.json
+google_credentials.json
+client_secret*.json
+token.json
+token.pickle
+credentials.json
+
+# ─── Dados pessoais / runtime ─────────────────────
+memory.json
+nova_memory.json
+sessions/
+*.db
+*.sqlite
+*.sqlite3
+data/
+logs/
+*.log
+
+# ─── Python ───────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+.env/
+nova-env/
+nova_env/
+
+# ─── IDE / Editor ─────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.spyderproject
+.spyproject
+
+# ─── Sistema operacional ──────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ─── Flask / Servidor ─────────────────────────────
+instance/
+.webassets-cache
+*.pyc
+
+# ─── Cache / Coverage ─────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# ─── Node (caso adicione algo no front) ───────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# ─── Deploy / Docker ──────────────────────────────
+.dockerignore
+docker-compose.override.yml
+
+# ─── Backups ──────────────────────────────────────
+*.bak
+*.backup
+*.old
+*.tmp
+backup/
+
+# ─── Outros arquivos sensíveis ────────────────────
+*.pem
+*.key
+*.crt
+*.cert
+secrets/
+private/

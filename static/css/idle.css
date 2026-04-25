@@ -1,0 +1,273 @@
+/* ═══════════════════════════════════════════════════════════════════
+   NOVA — Modo Idle
+   Ativa após 2min de inatividade. Flipclock + clima + notif pop-up.
+   ═══════════════════════════════════════════════════════════════════ */
+
+#idle-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  background: var(--bg, #0a0a0f);
+  color: var(--fg, #e5e7eb);
+  font-family: 'Inter', system-ui, sans-serif;
+  transition: opacity 0.6s ease, background 0.4s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* tema claro */
+body.theme-light #idle-mode {
+  background: #f4f4f7;
+  color: #1a1a1f;
+}
+
+#idle-mode.active {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* fade-in suave ao ativar */
+#idle-mode.active .idle-clock {
+  animation: idle-fade-in 0.8s ease both;
+}
+
+@keyframes idle-fade-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ─── Flipclock central ─────────────────────────────────────────── */
+.idle-clock {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.flip-unit {
+  position: relative;
+  width: clamp(120px, 18vw, 240px);
+  height: clamp(170px, 26vw, 340px);
+  perspective: 600px;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #1a1a22 0%, #0f0f16 50%, #1a1a22 50%, #0f0f16 100%);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+  overflow: hidden;
+}
+
+body.theme-light .flip-card {
+  background: linear-gradient(180deg, #ffffff 0%, #e8e8ee 50%, #ffffff 50%, #e8e8ee 100%);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.8);
+}
+
+.flip-card::before {
+  /* linha divisória horizontal no meio */
+  content: '';
+  position: absolute;
+  top: 50%; left: 0; right: 0;
+  height: 2px;
+  background: rgba(0,0,0,0.4);
+  z-index: 2;
+}
+
+body.theme-light .flip-card::before {
+  background: rgba(0,0,0,0.1);
+}
+
+.flip-digit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(80px, 14vw, 180px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  color: var(--fg, #f5f5f5);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+body.theme-light .flip-digit {
+  color: #1a1a1f;
+  text-shadow: none;
+}
+
+.flip-separator {
+  font-size: clamp(60px, 10vw, 120px);
+  font-weight: 300;
+  opacity: 0.6;
+  animation: blink 1.6s infinite;
+}
+
+@keyframes blink {
+  0%, 50%  { opacity: 0.9; }
+  51%, 100%{ opacity: 0.2; }
+}
+
+/* animação de flip */
+.flip-unit.flipping .flip-digit {
+  animation: flip-down 0.55s ease-in-out;
+}
+
+@keyframes flip-down {
+  0%   { transform: rotateX(0); opacity: 1; }
+  49%  { transform: rotateX(-90deg); opacity: 0.3; }
+  50%  { transform: rotateX(90deg); opacity: 0.3; }
+  100% { transform: rotateX(0); opacity: 1; }
+}
+
+/* ─── Data abaixo do relógio ────────────────────────────────────── */
+.idle-date {
+  position: absolute;
+  top: calc(50% + clamp(110px, 16vw, 200px));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(14px, 1.6vw, 20px);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* ─── Widget de clima (canto inferior esquerdo) ─────────────────── */
+.idle-weather {
+  position: absolute;
+  bottom: 32px;
+  left: 32px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  min-width: 200px;
+}
+
+body.theme-light .idle-weather {
+  background: rgba(255,255,255,0.7);
+  border-color: rgba(0,0,0,0.06);
+}
+
+.idle-weather-icon { font-size: 36px; }
+
+.idle-weather-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.idle-weather-temp {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.idle-weather-city {
+  font-size: 12px;
+  opacity: 0.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.idle-weather-desc {
+  font-size: 13px;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+/* ─── Notificações pop-up (canto inferior direito) ──────────────── */
+.idle-notif-stack {
+  position: absolute;
+  bottom: 32px;
+  right: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 340px;
+}
+
+.idle-notif {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 18px;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-left: 3px solid var(--accent, #a78bfa);
+  border-radius: 12px;
+  animation: notif-slide-in 0.5s ease both;
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+body.theme-light .idle-notif {
+  background: rgba(255,255,255,0.85);
+  border-color: rgba(0,0,0,0.06);
+  border-left-color: var(--accent, #7c3aed);
+}
+
+.idle-notif.leaving {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+@keyframes notif-slide-in {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.idle-notif-icon { font-size: 20px; line-height: 1.3; }
+
+.idle-notif-body { flex: 1; min-width: 0; }
+
+.idle-notif-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.idle-notif-text {
+  font-size: 12px;
+  opacity: 0.75;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;              /* ← adicionado pra compatibilidade */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.idle-notif-time {
+  font-size: 10px;
+  opacity: 0.4;
+  margin-top: 4px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ─── Hint de saída ─────────────────────────────────────────────── */
+.idle-hint {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.3;
+}
