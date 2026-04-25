@@ -8,8 +8,9 @@ import os
 auth_bp = Blueprint('auth', __name__)
 
 # Dev only — remova em produção com HTTPS
-os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
-
+# Só ativa modo inseguro em dev (localhost). Em produção (HTTPS) desativa.
+if os.environ.get('FLASK_ENV') != 'production':
+    os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
 
 def get_google_flow():
     return Flow.from_client_config(

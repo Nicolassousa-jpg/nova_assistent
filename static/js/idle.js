@@ -282,8 +282,18 @@
       log('socket.io não carregado — usando só polling');
       return;
     }
-    const socket = window.novaSocket || window.NOVA_SOCKET || io();
-    window.NOVA_SOCKET = socket;
+// Reusa o socket criado pelo nova.js (sempre).
+  // Se ainda não existe, cria um com a mesma config robusta.
+  const socket = window.novaSocket || window.NOVA_SOCKET || io({
+    transports: ['websocket', 'polling'],
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 10000,
+    timeout: 30000,
+    upgrade: true,
+  });
+      window.NOVA_SOCKET = socket;
 
     socket.on('whatsapp_notification', (payload) => {
       const n = payload && payload.notification;
