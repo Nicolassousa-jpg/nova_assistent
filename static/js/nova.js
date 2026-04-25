@@ -263,7 +263,7 @@
   function initSocket() {
     const socket = io({
       // Tenta WebSocket primeiro, fallback automático pra polling
-      transports: ['websocket', 'polling'],
+      transports: ['polling'],
 
       // Reconexão automática (essencial pra Render Free dormir/acordar)
       reconnection: true,

@@ -295,17 +295,56 @@ def get_qr():
 
 @evolution_bp.route('/disconnect', methods=['POST'])
 def disconnect():
-    """Desconecta o WhatsApp (logout) sem deletar a instância."""
+    """
+    Desconecta a instância do WhatsApp.
+
+    Estratégia em 2 etapas:
+    1. Logout (mais limpo, mantém instância pra reconectar fácil)
+    2. Delete (fallback — remove instância completamente)
+    """
     cfg = _cfg()
     instance = cfg['instance']
 
+    if not cfg['url'] or not cfg['key']:
+        return jsonify({
+            'ok': False,
+            'error': 'Evolution API não configurada'
+        }), 500
+
+    errors = []
+
+    # ─── Tentativa 1: Logout (preserva instância) ─────────────
     _, data, http_status = _evo_request('DELETE', f'/instance/logout/{instance}')
+    print(f'[Evolution] Logout: {http_status} - {str(data)[:200]}')
 
-    if http_status not in (200, 201):
-        return jsonify({'error': 'Falha ao desconectar', 'detail': data}), http_status
+    if http_status in (200, 201):
+        return jsonify({
+            'ok': True,
+            'message': 'WhatsApp desconectado com sucesso',
+            'method': 'logout',
+        }), 200
+    else:
+        errors.append(f'logout: HTTP {http_status} - {data}')
 
-    return jsonify({'ok': True, 'message': 'WhatsApp desconectado'}), 200
+    # ─── Tentativa 2: Delete (fallback) ───────────────────────
+    _, data, http_status = _evo_request('DELETE', f'/instance/delete/{instance}')
+    print(f'[Evolution] Delete: {http_status} - {str(data)[:200]}')
 
+    if http_status in (200, 201):
+        return jsonify({
+            'ok': True,
+            'message': 'WhatsApp desconectado (instância removida)',
+            'method': 'delete',
+        }), 200
+    else:
+        errors.append(f'delete: HTTP {http_status} - {data}')
+
+    # ─── Se chegou aqui, ambas falharam ──────────────────────
+    return jsonify({
+        'ok': False,
+        'error': 'Não foi possível desconectar',
+        'details': errors,
+    }), 500
 
 @evolution_bp.route('/restart', methods=['POST'])
 def restart():
